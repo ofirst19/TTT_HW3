@@ -10,13 +10,22 @@
 AI.use: -
 
 # Ex1, step 2: how g(s_goal) > path cost happens on your graph, and why it does not contradict the guarantee
-Ex1.mechanism: -
+Ex1.mechanism: - After expanding S, both inadmissible searches prefer A (key 10) over B (keys 12 and 14), so A is expanded first and sets g(G) = 15 with bp(G) = A.
+Expanding B then improves g(A) from 10 to 5 and changes bp(A) to B (lines 5-6), but A is already in CLOSEDinad and is reinserted only into the anchor queue (lines 7-12).
+Since the minimum key in every queue is now 15, SMHA* terminates before expanding A again, leaving g(G) = 15 while the backpointers yield S-B-A-G with cost 10.
+This does not contradict the guarantee because the returned path costs 10, which is within the bound w1*w2*OPT = 2*1*10 = 20.
 
 # Ex2, step 2: how your four values divide the way between the searches, where one continues from the other, why not IMHA*
-Ex2.mechanism: -
+Ex2.mechanism: - Search 2 prefers M (key 4) over t1 (key 17), while search 1 prefers P (key 8) over t1 but would avoid M (key 24).
+When search 2 expands M, it discovers P and inserts it into search 1's queue through the shared update mechanism (lines 5-12).
+Search 1 then expands P and discovers G, allowing SMHA* to reach the goal in only 3 expansions without exploring the dead end.
+In IMHA*, each search maintains its own g-values and queues (lines 5-8), so neither can continue from the other's discoveries, forcing both to explore the dead end.
 
 # Ex3, step 2: what one search shared that led SMHA* to the costlier path, and why this did not happen in IMHA*
-Ex3.mechanism: -
+Ex3.mechanism: - In SMHA*, search 1 expands S and discovers G with cost 16, sharing this information with search 2 (lines 5-12).
+Since search 2 prefers G (key 16) over A (key 19), the termination condition is satisfied immediately and the direct path S-G is returned.
+In IMHA*, search 2 does not receive this information because each search maintains its own g-values and queues (lines 5-8).
+Its initial key of 40 exceeds the allowed threshold of 20, so the anchor expands instead, allowing search 1 to find the cheaper path S-A-B-G with cost 10.
 
 # Ex4, step 1: your prediction, written BEFORE you run HW3.py (required, not graded for being right)
 Ex4.prediction: -
