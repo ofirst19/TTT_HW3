@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<style>
+  :root { --c0:#2b6cb0; --c1:#d97706; --c2:#2f855a; --ink:#1a202c; --mute:#718096; --line:#e2e8f0; --hl:#fff3bf; --chg:#805ad5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#f7fafc; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  .tabs button, .ctl button { border:1px solid #cbd5e0; background:#fff; border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; }
+  .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .ctl button:disabled { opacity:.4; cursor:default; }
+  .ctl { display:flex; gap:6px; align-items:center; }
+  .ctl .pos { color:var(--mute); font-variant-numeric: tabular-nums; min-width:110px; }
+  main { display:grid; grid-template-columns: 400px minmax(440px,1fr) 330px; gap:12px; padding:12px; align-items:start; }
+  @media (max-width: 1350px) { main { grid-template-columns: 380px minmax(420px,1fr); } main > .stack:nth-child(3) { grid-column: 2; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:0 0 6px; }
+  .pc { font: 11px/1.5 Consolas, "Courier New", monospace; white-space:pre; overflow-x:auto; }
+  .pc .fn { font-weight:bold; margin-top:8px; }
+  .pc .ln { display:block; padding:0 4px; border-left:3px solid transparent; }
+  .pc .ln .no { color:var(--mute); display:inline-block; width:22px; text-align:right; margin-right:6px; }
+  .pc .ln.cur { background:var(--hl); border-left-color:#e0a800; }
+  .pc .ln.chg { border-left-color:var(--chg); color:var(--chg); }
+  .pc .ln.chg.cur { color:var(--ink); }
+  #msg { font-size:14px; padding:8px 10px; background:var(--hl); border-radius:6px; min-height:5.4em; }
+  svg text { font-family: system-ui, sans-serif; }
+  .legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--mute); font-size:12px; margin-top:4px; }
+  .legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; background:var(--b); }
+  table { border-collapse:collapse; width:100%; font-variant-numeric: tabular-nums; }
+  td, th { padding:2px 6px; text-align:left; border-bottom:1px solid var(--line); font-size:13px; }
+  th { color:var(--mute); font-weight:normal; }
+  .q { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .q .col h3 { font-size:13px; margin:0 0 2px; white-space:nowrap; }
+  .q .col h3 small { display:block; font-weight:normal; font-size:11px; }
+  .q .col .item { font: 12px Consolas, monospace; padding:1px 4px; border-radius:3px; }
+  .q .col .item.top { background:var(--hl); font-weight:bold; }
+  .ok { color:#2f855a; } .bad { color:#c53030; font-weight:bold; }
+  .prop { display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px dashed var(--line); }
+  .prop { flex-wrap:wrap; padding:5px 0; }
+  .prop .fm { flex-basis:100%; order:3; white-space:nowrap; font-size:12px; color:#4a5568; }
+  .prop .v { font-variant-numeric: tabular-nums; text-align:right; white-space:nowrap; }
+  #cp { border:2px solid var(--chg); background:#faf5ff; display:none; }
+  #cp h2 { color:var(--chg); }
+  #cp .opts button { display:block; width:100%; text-align:left; margin:4px 0; border:1px solid #d6bcfa; background:#fff; border-radius:6px; padding:6px 8px; cursor:pointer; font:inherit; }
+  #cp .opts button.right { background:#c6f6d5; border-color:#2f855a; }
+  #cp .opts button.wrong { background:#fed7d7; border-color:#c53030; }
+  #cp .fb { margin-top:8px; padding:8px; border-radius:6px; display:none; }
+  #cp .fb.show { display:block; background:#fff; border:1px solid #d6bcfa; }
+  #cp .row { display:flex; justify-content:space-between; align-items:center; margin:4px 0; gap:8px; }
+  #cp input[type=text] { width:80px; font:inherit; padding:2px 6px; }
+  .btnrow { display:flex; gap:8px; margin-top:8px; }
+  .btnrow button { border:1px solid var(--chg); background:var(--chg); color:#fff; border-radius:6px; padding:5px 12px; cursor:pointer; font:inherit; }
+  .btnrow button.sec { background:#fff; color:var(--chg); }
+  #log { font: 12px Consolas, monospace; max-height:150px; overflow-y:auto; color:#4a5568; }
+  #log div.cur { color:var(--ink); font-weight:bold; }
+  .note { color:var(--mute); font-size:12px; }
+  #viewsel { display:none; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; margin:8px 0; padding:4px; }
+  #viewsel button { border:1px solid var(--mute); background:#fff; border-radius:6px; padding:2px 10px; cursor:pointer; font:inherit; }
+  #viewsel button.on { background:#2d3748; color:#fff; }
+  .stack > * + * { margin-top:12px; }
+  .clickable { cursor:pointer; }
+  /* guided tour */
+  #tourShade { position:fixed; inset:0; z-index:1000; display:none; }
+  #tourShade.full { background:rgba(26,32,44,.55); }
+  .tour-spot { position:relative; z-index:1001 !important; box-shadow:0 0 0 4px #f6e05e, 0 0 0 9999px rgba(26,32,44,.55) !important; border-radius:8px; background:#fff; }
+  #tourBox { position:fixed; z-index:1002; display:none; width:360px; background:#fff; border-radius:10px; padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:14px; }
+  #tourBox h3 { margin:0 0 6px; font-size:15px; }
+  #tourBox p { margin:0 0 6px; }
+  #tourBox .tnav { display:flex; align-items:center; gap:8px; margin-top:10px; }
+  #tourBox .tnav .cnt { color:var(--mute); font-size:12px; margin-right:auto; }
+  #tourBox button { border:1px solid #2d3748; background:#2d3748; color:#fff; border-radius:6px; padding:4px 12px; cursor:pointer; font:inherit; }
+  #tourBox button.sec { background:#fff; color:#2d3748; }
+  #tourBox button.skip { border:none; background:none; color:var(--mute); text-decoration:underline; padding:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>__TITLE__</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="ctl">
+    <button id="bRestart" title="Restart">⏮</button>
+    <button id="bBack" title="Back (←)">◀ back</button>
+    <button id="bNext" title="Next step (→)">next ▶</button>
+    <label title="Run one pseudocode line per step"><input type="checkbox" id="byLine"> line by line</label>
+    <span class="pos" id="pos"></span>
+    <button id="bCopy" title="Copy the current state as text, for your AI tutor">Copy state</button>
+    <button id="bTour" title="Show the guided tour again">Tour</button>
+  </div>
+</header>
+<main>
+  <div class="stack">
+    <div class="card"><h2>Pseudocode</h2><div class="pc" id="pc"></div>
+      <div class="note" id="pcnote"></div></div>
+  </div>
+  <div class="stack">
+    <div class="card" id="cp"><h2>Checkpoint</h2><div id="cpbody"></div></div>
+    <div class="card"><div id="msg"></div>
+      <svg id="graph" viewBox="0 0 720 480" width="100%"></svg>
+      <div id="legendbox"><div class="legend">
+        <span style="--b:var(--c0)">in OPEN_0 (anchor)</span>
+        <span style="--b:var(--c1)">in OPEN_1</span>
+        <span style="--b:var(--c2)" id="legO2">in OPEN_2</span>
+        <span style="--b:#fff3bf">s being expanded</span>
+        <span style="--b:#90cdf4">successor s'</span>
+      </div>
+      <div class="legend" id="legend2"></div>
+      <div id="viewsel"></div>
+      <div class="note">Above each state: <span id="hnames"></span>. Below: g. Arrows: back pointers. Ties in OPEN go to the alphabetically first state.</div>
+      <div class="note" id="instline"></div></div>
+    </div>
+    <div class="card"><h2>Trace</h2><div id="log"></div></div>
+  </div>
+  <div class="stack">
+    <div class="card"><h2>Queues</h2><div class="q" id="queues"></div></div>
+    <div class="card"><h2>Properties</h2><div id="props"></div></div>
+    <div class="card"><h2>Expansions</h2><div id="exps"></div></div>
+    <div class="card"><h2>Compare runs</h2><div id="cmp"></div></div>
+  </div>
+</main>
+<div id="tourShade"></div>
+<div id="tourBox"><h3 id="tourTitle"></h3><div id="tourText"></div>
+  <div class="tnav"><span class="cnt" id="tourCnt"></span><button class="skip" id="tourSkip">Skip tour</button>
+  <button class="sec" id="tourBack">Back</button><button id="tourNext">Next</button></div></div>
+<script>
+const DATA = /*__DATA__*/null;
+const I = DATA.inst, W1 = I.w1, W2 = I.w2, N = I.h.length - 1;
+const HN = DATA.hnames || I.h.map((_, i) => "h_" + i);      // the heuristic that each search uses
+const COL = ["var(--c0)", "var(--c1)", "var(--c2)", "#9f7aea"];
+const num = s => (s === "∞" || s === undefined || s === null) ? Infinity : parseFloat(s);
+const f = x => x === Infinity ? "∞" : (Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : (+x.toFixed(3)).toString());
+let variant = "smha", idx = 0, imhaView = "auto";
+const resolved = {};                      // checkpoint index -> true once answered or revealed
+const reachedEnd = {};                    // variant -> true once its trace was played to the end
+const cpAt = { smha: {}, one_closed: {}, imha: {} }; DATA.checkpoints.forEach((c, k) => cpAt[c.variant][c.at] = k);
+if (DATA.own) for (const v of Object.keys(DATA.traces)) reachedEnd[v] = true;   // your own instance: nothing to hide
+let pendingCp = null;                     // checkpoint shown, blocking the step to its event
+
+// ---------- tabs
+const tabs = document.getElementById("tabs");
+for (const v of ["smha", "one_closed", "imha"]) {
+  const b = document.createElement("button"); b.textContent = DATA.traces[v].label; b.dataset.v = v;
+  b.onclick = () => { variant = v; idx = 0; pendingCp = null; render(); if (v === "imha") tourImha(); };
+  tabs.appendChild(b);
+}
+const T = () => DATA.traces[variant];
+const E = () => T().events[idx];
+
+// ---------- steps: a step is one decision of main (test, termination check, pop) or one updated successor.
+// Successors that are not improved are folded into the neighbouring step. "Line by line" steps through single events.
+let byLine = false;
+const ENDS = {};                          // variant -> event index of the end of each step
+for (const v of Object.keys(DATA.traces)) {
+  const ev = DATA.traces[v].events, ends = [];
+  const improvesLater = k => {            // is another successor improved later in this expansion?
+    for (let j = k; j < ev.length && ev[j].fn === "expand_state"; j++) if (ev[j].line === 6) return true;
+    return false;
+  };
+  let improved = false;
+  ev.forEach((e, k) => {
+    const nx = ev[k + 1];
+    if (e.fn === "expand_state" && e.line === 1) improved = false;
+    if (e.fn === "expand_state" && e.line === 6) improved = true;
+    if (!nx || e.fn === "init" || (e.fn === "expand_state" && e.line === 1)
+        || (e.fn === "main" && nx.fn === "main" && (e.line === 10 || e.line === 17))) ends.push(k);
+    else if (improved && nx.fn === "expand_state" && nx.line === 2 && improvesLater(k + 1)) { ends.push(k); improved = false; }
+  });
+  ENDS[v] = ends;
+}
+const stepOf = k => ENDS[variant].findIndex(x => x >= k);                  // the step that event k belongs to
+const stepStart = k => { const g = stepOf(k); return g > 0 ? ENDS[variant][g - 1] + 1 : 0; };
+const shown = () => T().events.slice(byLine ? idx : stepStart(idx), idx + 1);  // events the page is showing
+function summary(evs) {                   // one line per decision or successor
+  const out = [], same = []; let cur = null;
+  const flush = () => {
+    if (cur && cur.g) out.push(`${cur.g}. ${cur.in.length ? "Inserted in " + cur.in.join(", ") + ". " : ""}${cur.no.join(" ")}`);
+    else if (cur) same.push(cur.sp);
+    cur = null;
+  };
+  for (const e of evs) {
+    if (e.fn === "main") {
+      flush();
+      if (e.line === 4) out.push(`Turn of search ${e.gate_i}: ${e.a} ≤ ${e.b}? ` + (e.test ? `Yes, so search ${e.gate_i} may expand.` : "No, so the anchor expands instead."));
+      else if (e.pop_s !== undefined) out.push(`It takes ${e.pop_s}, the top of OPEN_${e.pop_q}.`);
+      else if (e.line === 5 || e.line === 12) { if (e.test) out.push(`g(s_goal) = ${e.a} ≤ OPEN_${e.term_q}.min_key() = ${e.b}, so the search stops.`); }
+      else if (e.line !== 2) out.push(e.msg[0].toUpperCase() + e.msg.slice(1) + ".");
+    } else if (e.fn === "expand_state") {
+      if (e.line === 2) { flush(); cur = { sp: e.snap.sp, in: [], no: [] }; }
+      if (e.line === 6) cur.g = e.msg;
+      const m = (e.line === 8 || e.line === 12) && e.msg.match(/^(OPEN_\d): \S+ with key (.+)$/);
+      if (m) cur.in.push(`${m[1]} (key ${m[2]})`);
+      if (e.line === 11 && !e.test) cur.no.push(`Not in OPEN_${e.filt_i}: ${e.a} > ${e.b}.`);
+      if ((e.line === 7 || e.line === 9) && !e.test) cur.no.push(`Not in ${e.line === 9 ? (N > 1 ? "OPEN_1 or OPEN_2" : "OPEN_1") : "any OPEN list"}: ${cur.sp} ∈ ${e.msg.match(/∉ (CLOSED\w*)/)[1]}.`);
+    } else out.push(e.msg);
+  }
+  flush();
+  if (same.length) out.push(`No better path to ${same.join(" or ")}.`);
+  return out;
+}
+
+// ---------- pseudocode
+function renderPseudo(e) {
+  const P = DATA.pseudo[variant], chg = new Set(DATA.changed[variant]);
+  const hot = new Set(shown().map(x => `${x.fn}:${x.line}`));
+  let h = "";
+  for (const fn of ["main", "expand_state", "key", "init"]) {
+    const sig = fn === "key" ? (variant === "imha" ? "key(s, i)" : "key(s, i)") : (fn === "expand_state" ? (variant === "imha" ? "expand_state(s, i)" : "expand_state(s)") : fn);
+    h += `<div class="fn">${sig}</div>`;
+    P[fn].forEach((t, k) => {
+      const ln = k + 1, cls = ["ln"];
+      if (hot.has(`${fn}:${ln}`)) cls.push("cur");
+      if (chg.has(`${fn}:${ln}`)) cls.push("chg");
+      h += `<span class="${cls.join(" ")}"><span class="no">${ln}:</span>${esc(t)}</span>`;
+    });
+  }
+  document.getElementById("pc").innerHTML = h;
+  document.getElementById("pcnote").innerHTML = variant === "smha" ? "" :
+    `<span style="color:var(--chg)">${variant === "imha" ? "Purple lines act differently from SMHA*. Elsewhere only the index i is new: every search has its own g, bp and CLOSED." : "Purple lines differ from SMHA*."}</span>`;
+}
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+// ---------- graph
+const POS = I.layout || I.nodes;
+const PX = Object.values(POS).map(p => p[0]), PY = Object.values(POS).map(p => p[1]);
+const minX = Math.min(...PX), maxX = Math.max(...PX), minY = Math.min(...PY), maxY = Math.max(...PY);
+const X = x => 60 + (x - minX) * 58, Y = y => 75 + (maxY - y) * 62;   // the view box fits the layout
+document.getElementById("hnames").textContent = HN.join(" | ");
+if (N < 2) document.getElementById("legO2").remove();
+document.getElementById("graph").setAttribute("viewBox", `0 0 ${120 + (maxX - minX) * 58} ${150 + (maxY - minY) * 62}`);
+function acting() {                       // the search of the latest decision of main
+  for (let k = idx; k >= 0; k--) { const e = T().events[k]; if (e.term_q !== undefined) return e.term_q; }
+  return 0;
+}
+function renderGraph(snap) {
+  const svg = document.getElementById("graph");
+  const shared = variant !== "imha";
+  const gview = shared ? 0 : (imhaView === "auto" ? acting() : imhaView);
+  const g = snap.g[gview], bp = snap.bp[gview];
+  const upd = shown().filter(x => x.fn === "expand_state" && x.line === 6).pop();
+  const spNow = snap.sp || (upd ? upd.snap.sp : null);
+  let h = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/></marker></defs>`;
+  const bpEdge = new Set(); for (const [v, p] of Object.entries(bp)) if (p) bpEdge.add(p + ">" + v);
+  for (const [u, v, c] of I.edges) {
+    const [x1, y1] = POS[u], [x2, y2] = POS[v];
+    const isbp = bpEdge.has(u + ">" + v) || bpEdge.has(v + ">" + u);
+    h += `<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="${isbp ? "#cbd5e0" : "#cbd5e0"}" stroke-width="2"/>`;
+    const mx = (X(x1) + X(x2)) / 2, my = (Y(y1) + Y(y2)) / 2;
+    h += `<rect x="${mx - 9}" y="${my - 9}" width="18" height="16" rx="3" fill="#fff"/><text x="${mx}" y="${my + 4}" font-size="12" text-anchor="middle" fill="#4a5568">${c}</text>`;
+  }
+  for (const key of bpEdge) {                      // back pointers: arrow from child to parent
+    const [p, v] = key.split(">"); const [x1, y1] = POS[v], [x2, y2] = POS[p];
+    const dx = X(x2) - X(x1), dy = Y(y2) - Y(y1), L = Math.hypot(dx, dy), r = 26;
+    h += `<line x1="${X(x1) + dx / L * r}" y1="${Y(y1) + dy / L * r}" x2="${X(x2) - dx / L * r}" y2="${Y(y2) - dy / L * r}" stroke="#4a5568" stroke-width="2.5" marker-end="url(#arr)"/>`;
+  }
+  const clickable = pendingCp !== null && DATA.checkpoints[pendingCp].kind === "click";
+  for (const [v, [x, y]] of Object.entries(POS)) {
+    const cx = X(x), cy = Y(y);
+    const closedSets = Object.entries(snap.closed);
+    // CLOSED rings
+    let ring = 0;
+    for (const [name, arr] of closedSets) {
+      if (!arr.includes(v)) continue;
+      const col = name === "anchor" || name === "0" ? "var(--c0)" : (name === "inad" ? "var(--c1)" : COL[+name] || "#000");
+      const dash = name === "inad" ? ` stroke-dasharray="5 3"` : "";
+      h += `<circle cx="${cx}" cy="${cy}" r="${24 + 5 * ring}" fill="none" stroke="${col}" stroke-width="3"${dash}/>`;
+      ring++;
+    }
+    const fill = snap.s === v ? "#fff3bf" : "#fff";
+    const stroke = spNow === v ? "#3182ce" : "#2d3748", sw = spNow === v ? 4 : 1.5;
+    h += `<circle class="${clickable ? "clickable" : ""}" data-v="${v}" cx="${cx}" cy="${cy}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    h += `<text x="${cx}" y="${cy + 5}" font-size="15" font-weight="bold" text-anchor="middle" pointer-events="none">${v}</text>`;
+    h += `<text x="${cx}" y="${cy - 30 - 5 * Math.max(0, ring - 1)}" font-size="11" text-anchor="middle" fill="#718096">${I.h.map(hh => hh[v]).join(" | ")}</text>`;
+    const gv = g[v] === undefined ? "–" : g[v];
+    h += `<text x="${cx}" y="${cy + 40 + 5 * Math.max(0, ring - 1)}" font-size="12" text-anchor="middle">g=${gv}</text>`;
+    snap.open.forEach((o, i) => {
+      if (o[v] !== undefined) h += `<circle cx="${cx + 22 + 9 * i}" cy="${cy - 20}" r="4.5" fill="${COL[i]}"/>`;
+    });
+    if (v === I.start || v === I.goal) h += `<text x="${cx}" y="${cy - 44 - 5 * Math.max(0, ring - 1)}" font-size="11" font-weight="bold" text-anchor="middle" fill="#2d3748">${v === I.start ? "start" : "goal"}</text>`;
+  }
+  svg.innerHTML = h;
+  if (clickable) svg.querySelectorAll("circle.clickable").forEach(c => c.onclick = () => answerClick(c.dataset.v));
+  const l2 = document.getElementById("legend2"), vs = document.getElementById("viewsel");
+  vs.style.display = shared ? "none" : "flex";
+  if (variant === "imha") {
+    l2.innerHTML = "Rings: CLOSED_0 (blue), CLOSED_1 (orange)" + (N > 1 ? ", CLOSED_2 (green)" : "");
+    vs.innerHTML = "Show g and bp of: " + ["auto", ...I.h.keys()].map(i => `<button data-i="${i}" class="${imhaView === i ? "on" : ""}">${
+      i === "auto" ? `acting search (now ${acting()})` : i === 0 ? "0 (anchor)" : i}</button>`).join("");
+    vs.querySelectorAll("button").forEach(b => b.onclick = () => { imhaView = b.dataset.i === "auto" ? "auto" : +b.dataset.i; render(); });
+  } else if (variant === "one_closed") {
+    l2.innerHTML = `<span style="--b:var(--c0)">ring: in CLOSED (the single list)</span>`;
+  } else {
+    l2.innerHTML = `<span style="--b:var(--c0)">solid ring: CLOSED_anchor</span><span style="--b:var(--c1)">dashed ring: CLOSED_inad</span>`;
+  }
+}
+
+// ---------- side panels
+function renderQueues(snap) {
+  let h = "";
+  snap.open.forEach((o, i) => {
+    h += `<div class="col"><h3 style="color:${COL[i]}">OPEN_${i}<small>${i === 0 ? "anchor" : "search " + i}${DATA.hnames ? ", " + HN[i] : ""}</small></h3>`;
+    const items = Object.entries(o);
+    if (!items.length) h += `<div class="note">empty (min_key ∞)</div>`;
+    items.forEach(([s, k], j) => h += `<div class="item ${j === 0 && pendingCp === null ? "top" : ""}">${s}: ${k}</div>`);
+    h += `</div>`;
+  });
+  document.getElementById("queues").innerHTML = h;
+}
+function renderProps(snap) {
+  // Inside an expansion s has left the queues and its successors are not all in yet, so the queue
+  // bounds are evaluated on the last state of the queues before that expansion.
+  let k = idx; while (T().events[k].fn === "expand_state") k--;
+  const inside = k < idx;
+  const m = T().events[k].snap.minkey.map(num), gs = DATA.gstar_goal;
+  const shared = variant !== "imha";
+  let h = "";
+  for (let i = 1; i <= N; i++) {
+    const ok = m[i] <= W2 * m[0] + 1e-9;
+    const verdict = pendingCp !== null ? "?" : (ok ? "yes" : "no, anchor");
+    h += `<div class="prop"><b>May search ${i} expand?</b><span class="v">${f(m[i])} vs. ${f(W2 * m[0])}: ${verdict}</span><span class="fm">Line 4: OPEN_${i}.min_key ≤ w2·OPEN_0.min_key</span></div>`;
+  }
+  const a0 = m[0] <= W1 * gs + 1e-9;
+  h += `<div class="prop"><b>Anchor bound</b><span class="v ${a0 ? "ok" : "bad"}">${f(m[0])} ≤ ${f(W1 * gs)} ${a0 ? "✓" : "✗"}</span><span class="fm">OPEN_0.min_key ≤ w1·g*(s_goal)</span></div>`;
+  const ggoal = Math.min(...snap.g.map(g => num(g[I.goal])));
+  h += `<div class="prop"><b>Cost bound</b><span class="v">${f(ggoal)} vs. ${f(W1 * W2 * gs)}</span><span class="fm">g(s_goal)${shared ? "" : " (best over searches)"} vs. w1·w2·g*(s_goal)</span></div>`;
+  const cnt = {}; snap.exp.forEach(([s]) => cnt[s] = (cnt[s] || 0) + 1);
+  const mx = Math.max(0, ...Object.values(cnt)), lim = shared ? 2 : N + 1;
+  h += `<div class="prop"><b>Re-expansions</b><span class="v ${mx <= lim ? "ok" : "bad"}">${mx}</span><span class="fm">most expansions of one state (theorem: ≤ ${lim}${variant === "one_closed" ? ", here ≤ 1" : ""})</span></div>`;
+  h += `<div class="note">${inside ? "An expansion is in progress: min_key values are those from just before it. " : ""}g*(s_goal) = ${f(gs)}, computed by Dijkstra for this panel only; the algorithm never sees it.</div>`;
+  document.getElementById("props").innerHTML = h;
+  // expansions table: g at expansion vs. g*(s)
+  let t = `<table><tr><th>#</th><th>state</th><th>by</th><th>g</th><th>g*</th><th>guaranteed</th></tr>`;
+  snap.exp.forEach(([s, q, g], k) => {
+    const gs_ = num(DATA.gstar[s]), gv = num(g);
+    const lim = q === 0 ? W1 * gs_ : W1 * W2 * DATA.gstar_goal, val = q === 0 ? gv : gv + W1 * I.h[q][s], ok = val <= lim + 1e-9, sure = variant !== "one_closed";
+    const by = q === 0 ? "anchor" : `search ${q}`;
+    t += `<tr><td>${k + 1}</td><td>${s}</td><td style="color:${COL[q]}">${by}</td><td>${g}</td><td>${DATA.gstar[s]}</td><td class="${sure ? (ok ? "ok" : "bad") : ""}">${sure ? `${q === 0 ? "g" : "key"} ${f(val)} ≤ ${f(lim)} ${ok ? "✓" : "✗"}` : "–"}</td></tr>`;
+  });
+  t += `</table><div class="note">${variant === "one_closed" ? "With one CLOSED list the proofs behind these guarantees no longer apply." : (variant === "imha" ? "g is that of the search that expands. " : "") + "Guaranteed: the anchor expands s only with g(s) ≤ w1·g*(s); an inadmissible search i only with key(s, i) ≤ w1·w2·g*(s_goal)."}</div>`;
+  document.getElementById("exps").innerHTML = snap.exp.length ? t : `<div class="note">none yet</div>`;
+}
+function renderCompare() {
+  let h = `<table><tr><th>run</th><th>g(s_goal)</th><th>path cost</th><th>expansions</th></tr>`;
+  for (const v of ["smha", "one_closed", "imha"]) {
+    const tr = DATA.traces[v], last = tr.events[tr.events.length - 1].snap;
+    const show = reachedEnd[v];
+    h += `<tr><td>${tr.label}</td><td>${show ? (tr.result.cost || "fail") : "?"}</td><td>${show ? (tr.result.pathcost || "–") : "?"}</td><td>${show ? last.exp.length : "?"}</td></tr>`;
+  }
+  h += `</table><div class="note">${DATA.own ? "" : "A run's numbers appear once you have played it to the end. Predict them first. "}g(s_goal) is the value the termination test used; path cost is the cost of the path the back pointers return.</div>`;
+  document.getElementById("cmp").innerHTML = h;
+}
+function renderLog() {
+  const evs = T().events; let h = "";
+  const from = Math.max(0, idx - 20), first = idx + 1 - shown().length;
+  for (let k = from; k <= idx; k++) h += `<div class="${k >= first ? "cur" : ""}">[${evs[k].fn} ${evs[k].line}] ${esc(evs[k].msg)}</div>`;
+  const log = document.getElementById("log"); log.innerHTML = h; log.scrollTop = log.scrollHeight;
+}
+
+// ---------- checkpoints
+let cpShown = null;                       // the checkpoint in the box; it is built once, so a redraw of the page keeps the answers
+const typed = {};                         // checkpoint index -> values typed so far (kept when you step back and return)
+function renderCp() {
+  const box = document.getElementById("cp"), body = document.getElementById("cpbody");
+  if (pendingCp === null) { box.style.display = "none"; cpShown = null; return; }
+  if (cpShown === pendingCp) return;
+  cpShown = pendingCp;
+  const c = DATA.checkpoints[pendingCp]; box.style.display = "block";
+  let h = `<div><b>${c.no} of ${c.of}.</b> ${esc(c.prompt)}</div>`;
+  if (c.kind === "choice") {
+    h += `<div class="opts">` + c.options.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join("") + `</div>`;
+  } else if (c.kind === "click") {
+    h += `<div class="note">Click a state in the graph below.</div><div id="clickfb"></div>`;
+  } else if (c.kind === "multi") {
+    c.fields.forEach((fd, k) => {
+      const inp = fd.type === "yesno" ? `<select data-k="${k}"><option value="">?</option><option>yes</option><option>no</option></select>`
+        : `<input type="text" data-k="${k}">`;
+      h += `<div class="row"><span>${esc(fd.label)}</span>${inp}</div>`;
+    });
+    h += `<div class="btnrow"><button id="cpCheck">Check</button></div>`;
+  }
+  h += `<div class="fb" id="cpfb"></div><div class="btnrow"><button class="sec" id="cpReveal">Show answer</button><button id="cpGo" style="display:${resolved[pendingCp] ? "inline-block" : "none"}">Continue ▶</button></div>`;
+  body.innerHTML = h;
+  if (c.kind === "choice") body.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    if (k === c.answer) { b.classList.add("right"); feedback(true); } else { b.classList.add("wrong"); feedback(false); }
+  });
+  if (c.kind === "multi") {
+    const vals = typed[pendingCp] = typed[pendingCp] || {};
+    body.querySelectorAll(".row [data-k]").forEach(el => {
+      el.value = vals[el.dataset.k] || "";
+      el.oninput = () => { vals[el.dataset.k] = el.value; el.style.background = ""; };
+    });
+  }
+  if (c.kind === "multi") document.getElementById("cpCheck").onclick = () => {
+    let all = true;
+    c.fields.forEach((fd, k) => {
+      const el = body.querySelector(`[data-k="${k}"]`);
+      const ok = String(el.value).trim().toUpperCase() === String(fd.answer).toUpperCase();
+      el.style.background = ok ? "#c6f6d5" : "#fed7d7"; all = all && ok;
+    });
+    feedback(all);
+  };
+  document.getElementById("cpReveal").onclick = () => feedback(true, true);
+  document.getElementById("cpGo").onclick = () => { pendingCp = null; next(); };
+}
+function feedback(ok, revealed) {
+  const c = DATA.checkpoints[pendingCp], fb = document.getElementById("cpfb");
+  let ans = "";
+  if (revealed) {
+    if (c.kind === "choice") ans = `Answer: ${esc(c.options[c.answer])}. `;
+    if (c.kind === "click") ans = `Answer: ${c.answer}. `;
+    if (c.kind === "multi") ans = "Answer: " + c.fields.map(fd => `${fd.label} = ${fd.answer}`).join("; ") + ". ";
+  }
+  if (!ok) { fb.className = "fb show"; fb.innerHTML = `<span class="bad">Not quite.</span> Look at the panels again, or press Show answer.`; return; }
+  fb.className = "fb show";
+  fb.innerHTML = `${revealed ? "" : `<span class="ok"><b>Right.</b></span> `}${ans}${esc(c.explain)}`;
+  resolved[pendingCp] = true;
+  document.getElementById("cpGo").style.display = "inline-block";
+}
+function answerClick(v) {
+  const c = DATA.checkpoints[pendingCp];
+  document.getElementById("clickfb").innerHTML = v === c.answer ? "" : `<span class="bad">${v} is not the one.</span>`;
+  feedback(v === c.answer);
+}
+
+// ---------- stepping
+function step(d) {
+  const n = T().events.length;
+  if (d > 0) {
+    if (idx + 1 >= n) return;
+    const k = cpAt[variant][idx + 1];
+    if (k !== undefined && !resolved[k]) { pendingCp = k; render(); return false; }
+    idx++;
+  } else { pendingCp = null; idx = Math.max(0, idx - 1); }
+  if (idx === n - 1) reachedEnd[variant] = true;
+  render(); return true;
+}
+function next() {                          // to the end of the current step, or to a checkpoint inside it
+  if (pendingCp !== null || idx >= T().events.length - 1) return;
+  if (byLine) { step(1); return; }
+  const end = ENDS[variant][stepOf(idx + 1)];
+  while (idx < end) if (step(1) === false) return;
+}
+function back() {
+  if (byLine) { step(-1); return; }
+  const before = ENDS[variant].filter(x => x < idx);
+  pendingCp = null; idx = before.length ? before[before.length - 1] : 0; render();
+}
+document.getElementById("bRestart").onclick = () => { idx = 0; pendingCp = null; render(); };
+document.getElementById("bBack").onclick = back;
+document.getElementById("bNext").onclick = next;
+document.getElementById("byLine").onchange = ev => { byLine = ev.target.checked; ev.target.blur(); render(); };
+document.addEventListener("keydown", ev => {
+  if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
+  if (ev.key === "ArrowRight") { next(); ev.preventDefault(); }
+  if (ev.key === "ArrowLeft") { back(); ev.preventDefault(); }
+});
+document.getElementById("bCopy").onclick = () => {
+  const e = E(), s = e.snap;
+  const lines = [`MHA* app, run: ${T().label}, ${document.getElementById("pos").textContent}`, `w1 = ${W1}, w2 = ${W2}, start ${I.start}, goal ${I.goal}`,
+    `edges: ` + I.edges.map(([u, v, c]) => `${u}-${v}:${c}`).join(", "),
+    ...I.h.map((h, i) => `${HN[i]}${DATA.hnames ? ` (search ${i})` : ""}: ` + Object.entries(h).map(([k, v]) => `${k}=${v}`).join(" ")),
+    `lines just run:`, ...shown().map(x => `  ${x.fn} ${x.line}: ${x.msg}`),
+    ...s.g.map((g, i) => `g${s.g.length > 1 ? "_" + i : ""}: ` + Object.entries(g).map(([k, v]) => `${k}=${v}`).join(" ")),
+    ...s.open.map((o, i) => `OPEN_${i}: ` + (Object.entries(o).map(([k, v]) => `${k}(${v})`).join(" ") || "empty")),
+    ...Object.entries(s.closed).map(([k, v]) => `CLOSED_${k}: ${v.join(" ") || "empty"}`)];
+  const txt = lines.join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+    () => flash("Copied"), () => { prompt("Copy this text:", txt); });
+};
+function flash(t) { const b = document.getElementById("bCopy"); const o = b.textContent; b.textContent = t; setTimeout(() => b.textContent = o, 1200); }
+
+function render() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === variant));
+  const e = E(), n = T().events.length;
+  document.getElementById("instline").textContent = `w1 = ${W1}, w2 = ${W2}; start ${I.start}, goal ${I.goal}.` + (DATA.hnames ? ` The only inadmissible search is search 1, which uses ${HN[1]}.` : "");
+  document.getElementById("pos").textContent = byLine ? `line ${idx} / ${n - 1}` : `step ${stepOf(idx)} / ${ENDS[variant].length - 1}`;
+  document.getElementById("msg").innerHTML = pendingCp !== null ? "Answer the checkpoint to see what happens next." : (byLine ? esc(e.msg) : summary(shown()).map(esc).join("<br>"));
+  document.getElementById("bBack").disabled = idx === 0;
+  document.getElementById("bNext").disabled = idx >= n - 1 || pendingCp !== null;
+  renderPseudo(e); renderGraph(e.snap); renderQueues(e.snap); renderProps(e.snap); renderLog(); renderCp(); renderCompare();
+}
+render();
+
+// ---------- guided tour (shown on first visit; "Tour" in the header replays it)
+const card = sel => document.querySelector(sel).closest(".card");
+const TOUR = [
+  { t: "Welcome", x: `<p>This page replays <b>SMHA*</b> on a small graph, step by step, so you can see what every line of the pseudocode does.</p>
+     <p>This tour shows each part of the page (about one minute). You can skip it and replay it later with the <b>Tour</b> button.</p>` },
+  { el: () => document.querySelector(".ctl"), t: "Controls",
+    x: `<p><b>next ▶</b> (or →) runs one step: either <code>main</code> decides which search expands which state, or one successor is updated. <b>◀ back</b> (←) goes back, <b>⏮</b> restarts. Tick <b>line by line</b> to run a single pseudocode line at a time.</p>
+     <p><b>Copy state</b> copies the current state as text, to paste to your AI tutor.</p>` },
+  { el: () => card("#pc"), t: "Pseudocode", x: `<p>The pseudocode of the L8 slides, with their line numbers. The <span style="background:var(--hl)">highlighted lines</span> are the ones the current step ran.</p>` },
+  { el: () => document.getElementById("msg"), t: "What the step did", x: `<p>This box says, with the actual numbers, what the highlighted lines just did.</p>` },
+  { el: () => document.getElementById("graph"), t: "Graph", x: `<p>Each circle is a state; numbers on edges are edge costs. Above a state: its three heuristic values h_0 | h_1 | h_2 (h_0 is the consistent anchor heuristic). Below it: its current g.</p>
+     <p>Dark arrows are back pointers bp, so following them from the goal gives the path found.</p>` },
+  { el: () => document.getElementById("legendbox"), t: "Legend", x: `<p>Small coloured dots next to a state say which OPEN lists hold it. Rings say which CLOSED list it is in: solid blue for CLOSED_anchor, dashed orange for CLOSED_inad.</p>
+     <p>A yellow fill marks the state being expanded, a blue outline the successor being updated.</p>` },
+  { el: () => card("#queues"), t: "Queues", x: `<p>The three OPEN lists, sorted by key(s, i) = g(s) + w1·h_i(s). The top entry is the state that search would expand next.</p>` },
+  { el: () => card("#props"), t: "Properties", x: `<p>Recomputed at every step: whether each inadmissible search may expand (the test in Line 4; if it fails, the anchor expands instead), and the bounds the analysis of SMHA* promises.</p>
+     <p>The optimal cost g* is computed separately for this panel; the algorithm never sees it.</p>` },
+  { el: () => card("#exps"), t: "Expansions", x: `<p>Every expansion so far: which search made it, and the state's g at that moment against its optimal cost g*.</p>` },
+  { el: () => card("#log"), t: "Trace", x: `<p>Every pseudocode line that ran, with its numbers. The lines of the current step are in bold.</p>` },
+  { el: () => document.getElementById("tabs"), t: "Three runs", x: `<p><b>SMHA*</b> is the algorithm as on the slides. The other two tabs replay the same instance, with the lines that act differently in purple: SMHA* with one CLOSED list instead of two, and <b>IMHA*</b>, where every search keeps its own g, bp and CLOSED.</p>` },
+  { only: "imha", el: () => document.getElementById("viewsel"), t: "Whose g and bp?", x: `<p>In IMHA* every search has its own g and bp, but the graph can show those of only one search at a time. These buttons choose which one; they change only the drawing, not the run.</p>
+     <p><b>acting search</b> follows the search whose turn it is. <b>0</b> (the anchor), <b>1</b> or <b>2</b> stays with that search, so you can compare, say, g_0 and g_2 of the same state. You can switch while you answer a checkpoint.</p>` },
+  { el: () => card("#cmp"), t: "Compare runs", x: `<p>Cost and number of expansions of each run. A run's numbers appear only after you play it to the end, so predict them first.</p>` },
+  { t: "Checkpoints", x: `<p>Six <span style="color:var(--chg)"><b>checkpoints</b></span> on the SMHA* run, and four on the IMHA* run, stop the replay before an important step and ask what happens next. Answer to continue, or press <b>Show answer</b>. They are practice and are not graded.</p>
+     <p>Press <b>next ▶</b>. The first checkpoint comes right away.</p>` },
+];
+let tourAt = -1, spot = null, steps = TOUR;
+function tourShow(k) {
+  if (spot) { spot.classList.remove("tour-spot"); spot = null; }
+  tourAt = k;
+  const st = steps[k], box = document.getElementById("tourBox"), shade = document.getElementById("tourShade");
+  document.getElementById("tourTitle").textContent = st.t;
+  document.getElementById("tourText").innerHTML = st.x;
+  document.getElementById("tourCnt").textContent = steps.length > 1 ? `${k + 1} of ${steps.length}` : "";
+  document.getElementById("tourBack").style.visibility = k === 0 ? "hidden" : "visible";
+  document.getElementById("tourNext").textContent = steps.length === 1 ? "Got it" : k === steps.length - 1 ? "Start" : "Next";
+  document.getElementById("tourSkip").style.display = k === steps.length - 1 ? "none" : "inline";
+  shade.style.display = "block"; box.style.display = "block";
+  const el = st.el && st.el();
+  if (!el) {                                   // no target: centred card on a dark page
+    shade.className = "full";
+    box.style.left = (innerWidth - box.offsetWidth) / 2 + "px"; box.style.top = Math.max(20, (innerHeight - box.offsetHeight) / 3) + "px";
+    return;
+  }
+  shade.className = "";
+  spot = el; el.classList.add("tour-spot");
+  el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, m = 12;
+  let left, top;
+  if (r.right + m + bw < innerWidth) { left = r.right + m; top = r.top; }            // right of it
+  else if (r.left - m - bw > 0) { left = r.left - m - bw; top = r.top; }              // left of it
+  else if (r.bottom + m + bh < innerHeight) { left = r.left; top = r.bottom + m; }    // below
+  else { left = r.left; top = r.top - m - bh; }                                       // above
+  box.style.left = Math.min(Math.max(8, left), innerWidth - bw - 8) + "px";
+  box.style.top = Math.min(Math.max(8, top), innerHeight - bh - 8) + "px";
+}
+function tourEnd() {
+  if (spot) { spot.classList.remove("tour-spot"); spot = null; }
+  tourAt = -1;
+  document.getElementById("tourShade").style.display = "none"; document.getElementById("tourBox").style.display = "none";
+  try { localStorage.setItem("smha-tour-done", "1"); } catch (e) {}
+  scrollTo(0, 0);
+}
+document.getElementById("tourNext").onclick = () => tourAt + 1 < steps.length ? tourShow(tourAt + 1) : tourEnd();
+document.getElementById("tourBack").onclick = () => tourAt > 0 && tourShow(tourAt - 1);
+document.getElementById("tourSkip").onclick = tourEnd;
+function tourStart() { steps = TOUR.filter(s => !s.only || s.only === variant); tourShow(0); }
+function tourImha() {                     // the buttons exist only in the IMHA* run, so they are explained when it is first opened
+  let done = DATA.own; try { done = done || localStorage.getItem("imha-tour-done") === "1"; localStorage.setItem("imha-tour-done", "1"); } catch (e) {}
+  if (!done) { steps = TOUR.filter(s => s.only === "imha"); tourShow(0); }
+}
+document.getElementById("bTour").onclick = tourStart;
+addEventListener("resize", () => tourAt >= 0 && tourShow(tourAt));
+document.addEventListener("keydown", ev => {
+  if (tourAt < 0) return;
+  if (ev.key === "Escape") tourEnd();
+  if (ev.key === "Enter") document.getElementById("tourNext").click();
+  ev.stopImmediatePropagation(); ev.preventDefault();
+}, true);
+let seen = false; try { seen = localStorage.getItem("smha-tour-done") === "1"; } catch (e) {}
+if (!seen && !DATA.own) tourStart();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# HW3 answers (236767). One line per key: KEY: text. Lines that start with # are comments.
+# Each answer is on its own line (at most 1000 characters); every key appears exactly once.
+# Write - for an item you skip; a blank answer earns 0. At most four sentences per answer.
+# Refer to your instances by the names of their states.
+# After the deadline, two of the four exercises are drawn at random and graded by the TA (see the handout, Sec. 1).
+# check_submission.py checks this file; a zip that fails it is not graded (0 points).
+
+# AI use: the tools you used; the items you used them on, including whether a program found one of your graphs or
+# your values in Ex2; and one thing a tool got wrong that you caught (or none found). Required; if you used no AI tool, write none.
+AI.use: -
+
+# Ex1, step 2: how g(s_goal) > path cost happens on your graph, and why it does not contradict the guarantee
+Ex1.mechanism: -
+
+# Ex2, step 2: how your four values divide the way between the searches, where one continues from the other, why not IMHA*
+Ex2.mechanism: -
+
+# Ex3, step 2: what one search shared that led SMHA* to the costlier path, and why this did not happen in IMHA*
+Ex3.mechanism: -
+
+# Ex4, step 1: your prediction, written BEFORE you run HW3.py (required, not graded for being right)
+Ex4.prediction: -
+# Ex4, step 3: the ratio rho, a number alone (e.g. 3.2), and your choice for each of the two robots
+Ex4.rho: -
+Ex4.question: -
+# Ex4, step 4: why SMHA*'s expansions fall with N, while IMHA*'s rise from N = 1 to N = 2
+Ex4.mechanism: -

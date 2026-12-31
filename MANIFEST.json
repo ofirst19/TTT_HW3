@@ -1,0 +1,19 @@
+{
+ "_comment": "DO NOT EDIT. Fingerprints of the original kit files; the grader always uses the originals.",
+ "kit_version": "1.0",
+ "files": {
+  "HW3.py": "7b4a1c918e214cce54d5b87867f0f6bab331bc10b9b54d991f8c9b3d07f4b711",
+  "app/__init__.py": "b41f84c7346954fdfe8e46535a65314d2774ff0b61c17325893a1c7e1de2baa2",
+  "app/page_template.html": "ebea4db61e5a26ceaa4f158ef8158485f453ba9d7a9acaa0acb815aaa7d57a98",
+  "app/trace_core.py": "de5b1f0dd7275701156e26f55cc759d01ad7e7ccb209fa5b6cb685801de8a2c4",
+  "check_instance.py": "e9e7431ab7e6480be3223efb2ee98e1fc6931050d8e060eabc0a0c73357b4d45",
+  "check_submission.py": "8838d556c3efea5453936136d30d990fe81e31c1a351475b52b7640c12857520",
+  "draw_map.py": "a430ddfc9976edb5e80966c7d58b99592dbcdebcd148e619e965078e0da60b08",
+  "gen_hw3.py": "4e76ff292bcb160c5160db907617056b647e6305f7d7bcb63c6fb67d159e690f",
+  "hw3_core.py": "d37c51dadca5e8dba83be930d482d7585dee5be2c1cfc3308c82f9a7f85ec946",
+  "make_submission.py": "1d97f5f7330889b5e612075ba090514b5356f745137940ae6f7e2a2776c10f7d",
+  "mha.py": "e7a79d29cff958d7ccb659620ef8117bb2277e2971bf26f0ae11c017e7326516",
+  "mha_app.html": "bcf4b600147244815de383270584042073de08f6c492a58a89b267887df3cff4",
+  "view.py": "ba3bebecc34eb0a6c0a97a4058065716576f68d7782846a505cac605600ce888"
+ }
+}
